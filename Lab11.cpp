@@ -86,10 +86,23 @@ void Graph::bfs(int start, vector<int>& order) const {
 bool Graph::bfsPath(int src, int dest, vector<int>& path) const {
     path.clear();
     // TODO: handle invalid indices or src == dest (return true with single-vertex path)
+	if (src < 0 || src >= n || dest < 0 || dest >= n)
+		return false;
+
+	if (src == dest) {
+		path.push_back(src);
+		return true;
+	}
 
     // TODO: create visited and parent arrays (parent initialized to -1)
+	vector<bool> visited(n, false);
+	vector<int> parent(n, -1);
+	
     // TODO: create a queue and start BFS from src (mark visited, push)
-
+	queue<int> q;
+	visited[src] = true;
+	q.push(src);
+	
     // TODO: while the queue is not empty
     //         pop a vertex v
     //         for each neighbor w of v
@@ -100,8 +113,33 @@ bool Graph::bfsPath(int src, int dest, vector<int>& path) const {
     //                           reverse it, store in path) and return true
     //             otherwise push w onto the queue
 	//HINT: you can reserve the path using the reserve function from the algorithm library
+	while (!q.empty()) {
+		int v = q.front();
+		q.pop();
 
-    // TODO: if the loop ends without finding dest, return false
+		for (int w : adj[v]) {
+			if (!visited[w]) {
+				visited[w] = true;
+				parent[w] = v;
+
+				if (w == dest) {
+					int current = dest;
+					path.reserve(n);
+
+					while (current != -1) {
+						path.push_back(current);
+						current = parent[current];
+					}
+
+					reverse(path.begin(), path.end());
+					return true;
+				}
+				q.push(w);
+			}
+		}
+	}
+
+	// TODO: if the loop ends without finding dest, return false	
     return false;
 }
 
